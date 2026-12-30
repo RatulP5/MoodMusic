@@ -61,13 +61,39 @@ def recommend(query_text="", target_v=0.5, target_e=0.5, top_k=10):
         })
     return results
 
+def recommend_similar(track_id: str, top_k=10):
+    if not tracks:
+        build_index()
+    idx = next((i for i, t in enumerate(tracks) if str(t["id"]) == str(track_id)), None)
+    if idx is None:
+        return []
+
+    text_sim = cosine_similarity(tfidf[idx], tfidf).flatten()
+    dist = np.linalg.norm(mood - mood[idx], axis=1)
+    mood_sim = 1 - (dist / np.sqrt(2))
+
+    scores = 0.5 * text_sim + 0.5 * mood_sim
+    scores[idx] = -1  # exclude the song itself
+
+    top_idx = np.argsort(scores)[::-1][:top_k]
+    return [
+        {
+            "id": tracks[int(i)]["id"],
+            "score": round(float(scores[i]), 3),
+            "name": tracks[int(i)].get("title", ""),
+            "artist": tracks[int(i)].get("artist", ""),
+            "preview": tracks[int(i)].get("preview", ""),
+            "artwork": tracks[int(i)].get("artwork", ""),
+        }
+        for i in top_idx
+    ]
 
 def get_lyrics(track_id: int):
     if not tracks:
         build_index()
     t = None
     for track in tracks:
-        if track["id"] == track_id:
+        if str(track["id"]) == str(track_id):
             t = track
             break
     return t["lyrics"] if t else None

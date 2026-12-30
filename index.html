@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoodMusic</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="layout" id="app-layout">
+    <!-- MAIN AREA -->
+    <main class="main" id="main-area">
+      <!-- View 1: Home -->
+      <section id="view-home" class="view">
+        <h1>How are u feeling</h1>
+        <form id="mood-form" class="input-box">
+          <input type="text" id="mood-input" placeholder="Type or speak your mood..." autocomplete="off" />
+          <button type="button" id="mic-btn" title="Voice input">Mic</button>
+          <button type="submit" id="go-btn">Go</button>
+        </form>
+      </section>
+
+      <!-- View 2: Recommended -->
+      <section id="view-recommended" class="view hidden">
+        <div class="view-header">
+          <h2>Recommended</h2>
+          <button type="button" id="back-home-1" class="btn-outline">Back</button>
+        </div>
+        <div id="recommended-list" class="card-list"></div>
+      </section>
+
+      <!-- View 3: Song Detail -->
+      <section id="view-detail" class="view hidden">
+        <div class="view-header">
+          <button type="button" id="back-home-2" class="btn-outline">Back</button>
+        </div>
+        <div class="detail-top">
+          <img id="detail-art" class="detail-art" src="" alt="" />
+          <div class="detail-meta">
+            <h2 id="detail-title"></h2>
+            <p id="detail-artist" class="muted"></p>
+          </div>
+        </div>
+        <div class="player-box">
+          <audio id="detail-audio" controls></audio>
+        </div>
+        <div class="lyrics-box">
+          <h3>Lyrics</h3>
+          <pre id="detail-lyrics">Loading lyrics...</pre>
+        </div>
+      </section>
+    </main>
+
+    <!-- SIDEBAR (goes to bottom on phones) -->
+    <aside class="sidebar" id="sidebar">
+      <h3 id="sidebar-title">Popular</h3>
+      <div id="sidebar-list" class="card-list"></div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
