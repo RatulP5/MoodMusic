@@ -4,7 +4,7 @@ from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
 from backend.db import get_existing_slugs, init_db, insert_track
 
-headers = {"User-Agent": "MoodMusic v1.0 (https://github.com/RatulP5/MoodMusic)"}
+headers = {"User-Agent": "MoodMusic/1.0"}
 sia = SentimentIntensityAnalyzer()
 
 

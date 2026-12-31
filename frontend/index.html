@@ -12,7 +12,7 @@
     <main class="main" id="main-area">
       <!-- View 1: Home -->
       <section id="view-home" class="view">
-        <h1>How are you feeling</h1>
+        <h1>How are you feeling?</h1>
         <form id="mood-form" class="input-box">
           <input type="text" id="mood-input" autocomplete="off" />
           <button type="submit" id="go-btn">Go</button>
@@ -69,9 +69,12 @@
       </section>
     </main>
 
-    <!-- SIDEBAR (goes to bottom on phones) -->
+    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-      <h3 id="sidebar-title">Popular</h3>
+      <div class="sidebar-header">
+        <h3 id="sidebar-title">Discover</h3>
+        <button id="shuffle-btn" type="button">Shuffle</button>
+      </div>
       <div id="sidebar-list" class="card-list"></div>
     </aside>
   </div>

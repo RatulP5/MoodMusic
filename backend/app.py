@@ -1,29 +1,16 @@
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-
+import random
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-
 from backend import db, recommender
-
-LAST_REFRESH = 0
-DAY_SECONDS = 86400
-
-
-def refresh_if_needed():
-    global LAST_REFRESH
-    if time.time() - LAST_REFRESH > DAY_SECONDS:
-        db.init_db()
-        recommender.build_index()
-        LAST_REFRESH = time.time()
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    refresh_if_needed()
+    recommender.build_index()
     yield
 
 
@@ -50,7 +37,6 @@ def health():
 
 @app.post("/recommend")
 def get_recommendations(q: MoodQuery):
-    refresh_if_needed()
     results = recommender.recommend(
         query_text=q.text,
         target_v=q.target_v,
@@ -59,9 +45,12 @@ def get_recommendations(q: MoodQuery):
     return {"query": q.text, "count": len(results), "results": results}
 
 
-@app.get("/popular")
-def get_popular(limit: int = 50):
-    refresh_if_needed()
+@app.get("/home")
+def get_home(limit: int = 50):
+    sample = random.sample(
+        recommender.tracks,
+        min(limit, len(recommender.tracks)),
+    )
     return [
         {
             "id": str(t["id"]),
@@ -70,19 +59,17 @@ def get_popular(limit: int = 50):
             "preview": t.get("preview", "") or t.get("preview_url", ""),
             "artwork": t.get("artwork", "") or t.get("artwork_url", ""),
         }
-        for t in recommender.tracks[:limit]
+        for t in sample
     ]
 
 
 @app.get("/tracks/{track_id}/similar")
 def get_similar(track_id: str, top_k: int = 10):
-    refresh_if_needed()
     return recommender.recommend_similar(track_id, top_k=top_k)
 
 
 @app.get("/tracks/{track_id}/lyrics")
 def read_lyrics(track_id: str):
-    refresh_if_needed()
     lyrics = recommender.get_lyrics(track_id)
     if lyrics is None:
         raise HTTPException(status_code=404, detail="Track not found")
@@ -91,7 +78,6 @@ def read_lyrics(track_id: str):
 
 @app.get("/songs")
 def get_all_songs():
-    refresh_if_needed()
     return [
         {
             "id": str(t["id"]),
@@ -104,6 +90,6 @@ def get_all_songs():
     ]
 
 
-# Serve frontend/ at "/" (must stay at the bottom so API routes match first)
+# Serve frontend/ at "/"
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

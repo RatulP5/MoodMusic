@@ -1,5 +1,5 @@
 const API = "";
-let popularSongs = [];
+let songs = [];
 let allSongs = [];
 
 // 1. Show one screen and hide the others
@@ -131,8 +131,8 @@ async function searchMood(text) {
 // 5. Go back to Home
 function goHome() {
   document.getElementById("detail-audio").pause();
-  document.getElementById("sidebar-title").textContent = "Popular";
-  drawSongList("sidebar-list", popularSongs, true);
+  document.getElementById("sidebar-title").textContent = "Discover";
+  drawSongList("sidebar-list", songs, true);
   showScreen("view-home");
 }
 
@@ -179,11 +179,14 @@ document.getElementById("back-home-1").onclick = goHome;
 document.getElementById("back-home-2").onclick = goHome;
 document.getElementById("back-home-3").onclick = goHome;
 
-// 8. Load Popular 50 on startup
-async function loadPopular() {
-  const res = await fetch(API + "/popular?limit=50");
-  popularSongs = await res.json();
-  drawSongList("sidebar-list", popularSongs, true);
+// 8. Load 50 songs on startup
+async function loadHome() {
+  const res = await fetch(API + "/home?limit=25");
+  songs = await res.json();
+  drawSongList("sidebar-list", songs, true);
 }
 
-loadPopular();
+loadHome();
+document.getElementById("shuffle-btn").addEventListener("click", () => {
+  loadHome();
+});
